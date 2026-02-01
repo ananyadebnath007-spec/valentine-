@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Be My Valentine 💖</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg,
+    #fbc8d4 0%,   /* baby pink */
+    #cbe7ff 100% /* baby blue */
+  );
+}
+
+/* ===== FLOATING PHOTOS ===== */
+.floating-photos {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  display: none;
+  z-index: 1;
+}
+
+.float {
+  position: absolute;
+  width: 130px;
+  border-radius: 16px;
+  opacity: 0.85;
+}
+
+/* ===== CENTER CARD ===== */
+.wrapper {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+}
+
+.card {
+  background: rgba(255,255,255,0.92);
+  padding: 40px;
+  width: 420px;
+  border-radius: 8px; /* rectangular */
+  text-align: center;
+  box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+}
+
+h1 {
+  color: #ffd700; /* yellow */
+  margin-bottom: 25px;
+}
+
+.love-text {
+  display: none;
+  font-size: 28px;
+  font-weight: 800;
+  color: #ffd700; /* yellow */
+  margin-top: 20px;
+  letter-spacing: 2px;
+}
+
+/* ===== BUTTONS ===== */
+.choices {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  margin-top: 25px;
+  position: relative;
+}
+
+.btn {
+  width: 160px;
+  height: 70px;
+  border-radius: 35px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.2s;
+}
+
+.yes {
+  background: linear-gradient(135deg, #01796F, #014f49);
+  color: #ffd700;
+}
+
+.no {
+  background: linear-gradient(135deg, #ddd, #f5f5f5);
+  color: #ffd700;
+  position: absolute;
+  right: -20px;
+}
+
+.btn:hover {
+  transform: scale(1.05);
+}
+
+/* ===== CONFETTI ===== */
+.confetti {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  top: -10px;
+  animation: fall linear infinite;
+  z-index: 2;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(110vh) rotate(360deg);
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Floating Photos -->
+<div class="floating-photos" id="floatingPhotos"></div>
+
+<!-- Center Card -->
+<div class="wrapper">
+  <div class="card">
+    <h1>Will you be my Valentine? 💘</h1>
+
+    <div class="choices">
+      <div class="btn yes" onclick="yesClicked()">YES 😎</div>
+      <div class="btn no" id="noBtn">NO 🙃</div>
+    </div>
+
+    <div class="love-text" id="loveText">
+      I LOVE YOU SOHAM ❤️
+    </div>
+  </div>
+</div>
+
+<script>
+const noBtn = document.getElementById("noBtn");
+const floating = document.getElementById("floatingPhotos");
+const loveText = document.getElementById("loveText");
+
+const photos = [
+  "photo1.jpg",
+  "photo2.jpg",
+  "photo3.jpg",
+  "photo4.jpg",
+  "photo5.jpg",
+  "photo6.jpg",
+  "photo7.jpg",
+  "photo8.jpg",
+  "photo9.jpg",
+  "photo10.jpg",
+  "photo11.jpg",
+  "photo12.jpg",
+  "photo13.jpg",
+  "photo14.jpg",
+  "photo15.jpg",
+  "photo16.jpg",
+];
+
+let floatingImgs = [];
+
+/* NO button runs away */
+document.addEventListener("mousemove", (e) => {
+  const rect = noBtn.getBoundingClientRect();
+  const dx = e.clientX - (rect.left + rect.width / 2);
+  const dy = e.clientY - (rect.top + rect.height / 2);
+  const distance = Math.sqrt(dx * dx + dy * dy);
+
+  if (distance < 120) {
+    const x = Math.random() * (window.innerWidth - 180);
+    const y = Math.random() * (window.innerHeight - 120);
+    noBtn.style.left = x + "px";
+    noBtn.style.top = y + "px";
+  }
+});
+
+/* YES clicked */
+function yesClicked() {
+  loveText.style.display = "block";
+  floating.style.display = "block";
+
+  photos.forEach((src) => {
+    const img = document.createElement("img");
+    img.src = src;
+    img.className = "float";
+    img.style.left = Math.random() * (window.innerWidth - 140) + "px";
+    img.style.top = Math.random() * (window.innerHeight - 140) + "px";
+
+    img.vx = (Math.random() * 2 + 1) * (Math.random() < 0.5 ? -1 : 1);
+    img.vy = (Math.random() * 2 + 1) * (Math.random() < 0.5 ? -1 : 1);
+
+    floating.appendChild(img);
+    floatingImgs.push(img);
+  });
+
+  animatePhotos();
+  confettiBoom();
+}
+
+/* Bounce photos */
+function animatePhotos() {
+  floatingImgs.forEach(img => {
+    let x = parseFloat(img.style.left);
+    let y = parseFloat(img.style.top);
+
+    x += img.vx;
+    y += img.vy;
+
+    if (x <= 0 || x >= window.innerWidth - 140) img.vx *= -1;
+    if (y <= 0 || y >= window.innerHeight - 140) img.vy *= -1;
+
+    img.style.left = x + "px";
+    img.style.top = y + "px";
+  });
+
+  requestAnimationFrame(animatePhotos);
+}
+
+/* Confetti */
+function confettiBoom() {
+  for (let i = 0; i < 50; i++) {
+    let c = document.createElement("div");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.backgroundColor =
+      ["#ffd700","#ffffff","#fbc8d4"][Math.floor(Math.random()*3)];
+    c.style.animationDuration = (Math.random()*2 + 2) + "s";
+    document.body.appendChild(c);
+  }
+}
+</script>
+
+</body>
+</html>
